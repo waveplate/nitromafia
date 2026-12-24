@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/Antonio-R1/engine-sound-generator",
+  "revision": "c76c5adb9e63f5a54fb0def3b97e8e0ac1a7dea1",
+  "license": "MIT",
+  "changes": [
+    "Initialize delay buffers and crank phase",
+    "Own delay and muffler buffers with vectors for safe parameter updates",
+    "Preallocated AudioWorklet bridge with idle bypass and live parameter messages; upstream combustion unchanged"
+  ],
+  "sha256": "d9eccf3c53327400afeb66450d6ce528f1471a7684f6dfee31e33ce1d5e5669c"
+}

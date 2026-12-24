@@ -1,0 +1,55 @@
+{
+  "name": "nitromafia-freeplay",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "setup": "npm run assets:setup && npm run setup:physics && npm run build:physics && npm run build:engine",
+    "assets:setup": "node scripts/setup-assets.mjs",
+    "assets:audio": "node scripts/setup-audio.mjs",
+    "assets:car": "node scripts/import-car.mjs",
+    "assets:check": "node scripts/check-assets.mjs",
+    "source:check": "node scripts/check-source.mjs",
+    "source:export": "npm run source:check && node scripts/export-source.mjs",
+    "predev": "npm run assets:check",
+    "dev": "vite --host 0.0.0.0",
+    "prebuild": "npm run assets:check",
+    "build": "vite build",
+    "deploy": "bash scripts/deploy.sh",
+    "build:basic": "npm run assets:check && vite build --mode basic",
+    "preview": "vite preview --host 0.0.0.0",
+    "build:physics": "node scripts/build-physics.mjs",
+    "build:engine": "node scripts/build-engine.mjs",
+    "setup:physics": "node scripts/setup-physics.mjs",
+    "test": "node --test tests/physics.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:controls": "node tests/controls.browser.mjs",
+    "test:mouse": "node --test tests/mouse-steering.test.mjs",
+    "test:engine": "node tests/generated-engine.browser.mjs",
+    "test:menu": "node tests/menu.browser.mjs",
+    "test:gamepad-ui": "node --test tests/menu-navigation.test.mjs && node tests/gamepad-ui.browser.mjs",
+    "test:startup": "node tests/startup.browser.mjs",
+    "test:audio": "node tests/audio.browser.mjs",
+    "test:effects": "node tests/effects.browser.mjs",
+    "preserver": "node scripts/check-assets.mjs --meshes-only",
+    "server": "cargo run --locked --release --manifest-path server/Cargo.toml --",
+    "test:server": "cargo test --locked --release --manifest-path server/Cargo.toml",
+    "test:multiplayer": "node tests/multiplayer.browser.mjs",
+    "test:replay": "node --test tests/goal-replay.test.mjs && node tests/replay.browser.mjs",
+    "test:network": "node --test tests/network-clock.test.mjs && node tests/network.browser.mjs",
+    "test:performance": "node tests/performance.browser.mjs",
+    "test:radio": "node tests/radio.browser.mjs"
+  },
+  "dependencies": {
+    "@fontsource/orbitron": "5.3.1",
+    "@fontsource/share-tech-mono": "5.3.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "playwright": "1.64.1",
+    "vite": "8.3.7"
+  }
+}

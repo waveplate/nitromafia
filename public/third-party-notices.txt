@@ -1,0 +1,164 @@
+Nitromafia Freeplay — third-party notices
+
+Volumetric jet exhaust
+======================
+Source: https://github.com/Romainlg29/aeronautic
+Revision: db04669b94ce7aa81ccf1ab87dd229e18f78456f
+Copyright (c) 2026 Romain Le Gall. MIT License, retained in licenses/aeronautic.txt.
+The WebGL plume adapts the Gaussian mixing-layer profile, hot lozenge/barrel shock
+field, radiative-transfer integration and baked gradient-noise approach. It uses
+two elliptical burner-stack volumes, 16–32 samples and a shared 32-cubed texture.
+The full upstream thermodynamic model and WebGPU renderer are not included.
+Source paths and local adaptation details are in effects/afterburner-source.json.
+
+Engine Sound Generator
+======================
+Source: https://github.com/Antonio-R1/engine-sound-generator
+Revision: c76c5adb9e63f5a54fb0def3b97e8e0ac1a7dea1
+Copyright (c) 2021-2022 Antonio-R1. MIT License.
+The cylinder, intake/exhaust waveguide and muffler model is compiled to the local
+audio/engine-generator/engine-worklet.js. Its LICENSE and source manifest are
+retained in that directory. Local changes initialize buffers/phase and use a
+preallocated AudioWorklet bridge with configurable parameters. Delay and muffler
+buffers use vectors to release storage when parameters change. The default sound
+preset and clamp follow the WASM demo.
+
+Rocket League sound effects
+==========================
+Source: https://github.com/ItsBrank/RocketLeague-Audio
+Revision: af49f0471dcf0b5ba02bc6a9c753b81f7d231b82
+Optional standard motor, boost, collision, goal explosion and menu Ogg files
+can be imported unchanged from a local copy of that revision. Original paths
+and SHA-256 checksums are recorded in
+assets/rocket-league-audio.json and copied to audio/rocket-league/source.json
+when installed; the upstream LICENSE is retained alongside imported clips.
+Basic builds omit these clips. Rocket League audio belongs to its respective
+rights holders, including Psyonix/Epic Games; the upstream LICENSE is not
+represented as a license from the game's rights holders.
+
+The opt-in music widget uses the configured Spotifm radio API and stream.
+API reference: https://waveplate.github.io/spotifm/
+
+Orbitron and Share Tech Mono
+============================
+The build obtains these fonts from pinned Fontsource npm dependencies.
+Their SIL Open Font License texts are kept in fonts/.
+
+Menu cellwall references
+=======================
+TeamUIX: https://teamuix.net/assets/cellwall.js (credits horrible.dev / xbox-content).
+Mesh motif: xemu.app, https://github.com/xemu-project/xemu-website/blob/master/resources/mesh_pattern.svg
+Dashboard reference: https://github.com/MrMilenko/Theseus
+The local implementation draws its repeating texture procedurally and shares the
+game's Three.js renderer. Animation uses slow rotation with a steady colour.
+
+rocketsim-rs
+============
+MIT License
+
+Copyright (c) 2022 Virx
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+RocketSim
+=========
+MIT License
+
+Copyright (c) 2022 ZealanL
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Three.js
+========
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+Bullet
+======
+
+Copyright (c) 2003-2009 Erwin Coumans  http://bullet.googlecode.com
+
+This software is provided 'as-is', without any express or implied warranty.
+In no event will the authors be held liable for any damages arising from the use of this software.
+Permission is granted to anyone to use this software for any purpose, 
+including commercial applications, and to alter it and redistribute it freely, 
+subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not claim that you wrote the original software. If you use this software in a product, an acknowledgment in the product documentation would be appreciated but is not required.
+2. Altered source versions must be plainly marked as such, and must not be misrepresented as being the original software.
+3. This notice may not be removed or altered from any source distribution.
+
+
+Arena collision meshes are fetched during local setup from RLGym/rlgym at commit 2fc8d435663454b7fe45d2556777efd65cba8c2d.
+Origin: https://github.com/RLGym/rlgym/tree/2fc8d435663454b7fe45d2556777efd65cba8c2d/rlgym/rocket_league/sim/collision_meshes/soccar
+Rocket League geometry and trademarks belong to their respective owners.
+
+
+Octane - Rocket League Car
+By Jako (https://sketchfab.com/fairlight51)
+Source: https://sketchfab.com/3d-models/octane-rocket-league-car-9910f0a5d158425bbc7deb60c7a81f69
+License: CC-BY-4.0 https://creativecommons.org/licenses/by/4.0/
+
+Optional local model, originally supplied as octane_-_rocket_league_car (1).glb.
+The GLB is not included in the source repository. If imported, it is preserved
+unchanged. At runtime its orientation and position
+are aligned to RocketSim's Z-up Octane chassis, and its wheel groups are animated.
+
+This work is based on "Octane - Rocket League Car"
+(https://sketchfab.com/3d-models/octane-rocket-league-car-9910f0a5d158425bbc7deb60c7a81f69)
+by Jako (https://sketchfab.com/fairlight51) licensed under CC-BY-4.0
+(https://creativecommons.org/licenses/by/4.0/).

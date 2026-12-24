@@ -1,0 +1,78 @@
+{
+  "repository": "https://github.com/ItsBrank/RocketLeague-Audio",
+  "revision": "af49f0471dcf0b5ba02bc6a9c753b81f7d231b82",
+  "files": [
+    {
+      "file": "engine-idle.ogg",
+      "source": "Motors/SFX_Motor_Car01/SFX_Motor_Car01_0005.ogg",
+      "bytes": 84267,
+      "sha256": "8834e47384afb3a59218e8291bb28d9f541e3f3cd4a60a480dc2ddb18a26c29c"
+    },
+    {
+      "file": "engine-drive.ogg",
+      "source": "Motors/SFX_Motor_Car01/SFX_Motor_Car01_0003.ogg",
+      "bytes": 85761,
+      "sha256": "1206a2bf3f72b00094e9f36d04639d8260e921676ec3dcab18be0f1f526ef6a6"
+    },
+    {
+      "file": "boost-start.ogg",
+      "source": "Boosts/SFX_Boost_Standard/SFX_Boost_Standard_0001.ogg",
+      "bytes": 28872,
+      "sha256": "4a8249c96cb41460c2b5101578de920085dc4c49388d042f111614917554ec52"
+    },
+    {
+      "file": "boost-loop.ogg",
+      "source": "Boosts/SFX_Boost_Standard/SFX_Boost_Standard_0003.ogg",
+      "bytes": 118719,
+      "sha256": "158015d25594e562d2afb0b0385077d2aff6552254e8bc7822de90912edd570d"
+    },
+    {
+      "file": "boost-end.ogg",
+      "source": "Boosts/SFX_Boost_Standard/SFX_Boost_Standard_0002.ogg",
+      "bytes": 50305,
+      "sha256": "c36565a400e197dafda0eefef60b5cd378a36042dccf15b4287df760b5d0a399"
+    },
+    {
+      "file": "ball-hit-1.ogg",
+      "source": "Uncategorized/SFX_Impacts/SFX_Impacts_0001.ogg",
+      "bytes": 7486,
+      "sha256": "74b1fe4b6e859f6dfec76f7e70bb3b5a8e557660915bc652bd78763c7a2465ed"
+    },
+    {
+      "file": "engine-intake.ogg",
+      "source": "Motors/SFX_Motor_Car01/SFX_Motor_Car01_0002.ogg",
+      "bytes": 58777,
+      "sha256": "fad318b34e9d92ad26da32e567a05ab783584decf9d608f2220fdbc965637f80"
+    },
+    {
+      "file": "engine-coast.ogg",
+      "source": "Motors/SFX_Motor_Car01/SFX_Motor_Car01_0007.ogg",
+      "bytes": 84748,
+      "sha256": "26a8c153d298695405e28118a70d2ce6150f36611b9b0ffee111c1662764c848"
+    },
+    {
+      "file": "goal.ogg",
+      "source": "GoalExplosions/SFX_GoalExplosion_NewDefault/SFX_GoalExplosion_NewDefault_0001.ogg",
+      "bytes": 602619,
+      "sha256": "a78458192eb708b305ea1cbccfecd69e036fa9e537ec16f0f7ee01924f48fc30"
+    },
+    {
+      "file": "ui-move.ogg",
+      "source": "UserInterface/SFX_UI_MainMenu/SFX_UI_MainMenu_0003.ogg",
+      "bytes": 6496,
+      "sha256": "24ebef9acb335bdc5fcccdc7752cde087556958b3e747f14b2a229b8f92cc170"
+    },
+    {
+      "file": "ui-confirm.ogg",
+      "source": "UserInterface/SFX_UI_MainMenu/SFX_UI_MainMenu_0007.ogg",
+      "bytes": 17852,
+      "sha256": "e95e6beda5ec07dd19a0ace1df8355ed9be9ac26c59c45b7937360bac032a8ab"
+    },
+    {
+      "file": "LICENSE",
+      "source": "LICENSE",
+      "bytes": 1211,
+      "sha256": "6b0382b16279f26ff69014300541967a356a666eb0b91b422f6862f6b7dad17e"
+    }
+  ]
+}

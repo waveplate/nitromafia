@@ -1,0 +1,6 @@
+[
+  {"label":"Compliments","messages":["Well done!","Nice shot!","Great pass!","Thanks!"]},
+  {"label":"Apologies","messages":["Sorry!","My bad!","No problem!","Oops!"]},
+  {"label":"Team play","teamOnly":true,"messages":["I got it!","Take the shot!","Defending!","Need boost!"]},
+  {"label":"Reactions","messages":["What a save!","Close one!","Good game!","Well played!"]}
+]

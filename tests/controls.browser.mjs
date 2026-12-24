@@ -1,0 +1,88 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { mkdirSync } from 'node:fs';
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const page=await browser.newPage({viewport:{width:1280,height:800}}),errors=[];
+await page.addInitScript(()=>{
+  Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[]});
+  localStorage.setItem('nitromafia-radio-playing','false');
+  localStorage.setItem('nitromafia-graphics',JSON.stringify({defaultsVersion:2,preset:'performance',renderScale:.5,menuAnimation:false}));
+});
+page.on('pageerror',e=>errors.push(e.message));mkdirSync('test-results',{recursive:true});
+const binding=(action,device='keys',slot=0)=>page.locator('[data-bind-action="'+action+'"][data-bind-device="'+device+'"]'+(device==='pad'?'':'[data-bind-slot="'+slot+'"]'));
+const controls=()=>page.evaluate(()=>window.__freeplay.input.read());
+const advance=async ticks=>{const start=await page.evaluate(()=>window.__freeplay.state()[36]);await page.waitForFunction(([start,ticks])=>window.__freeplay.state()[36]>=start+ticks,[start,ticks],{timeout:20000});};
+const move=(x,y)=>page.evaluate(([x,y])=>{
+  document.querySelector('#arena').dispatchEvent(new MouseEvent('mousemove',{bubbles:true,movementX:x,movementY:y,clientX:7,clientY:7}));
+  return window.__freeplay.input.read();
+},[x,y]);
+const openBindings=async()=>{if(!await page.locator('#pause').isVisible())await page.keyboard.press('Escape');await page.locator('#pause').waitFor({state:'visible'});await page.click('#configure-controls');};
+const setButton=(index,value)=>page.evaluate(([index,value])=>{window.__testPad.buttons[index]={pressed:value>.5,value};},[index,value]);
+try{
+  await page.goto(process.env.TEST_URL||'http://localhost:5173/',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>window.__freeplay&&!document.querySelector('#start').disabled,null,{timeout:60000});
+  await page.evaluate(()=>window.__freeplay.scene.antialias.render=()=>{});
+  assert.equal(await page.evaluate(()=>window.__freeplay.scene.carVisual.wheels.length),4);
+  await page.click('#menu-controls');
+  assert.equal(await page.locator('#control-mode').inputValue(),'keyboard');
+  assert.equal(await page.locator('[data-bind-device="mouse"],[data-bind-device="pad"]').count(),0,'only keyboard bindings are shown');
+  assert.ok(await page.locator('#mouse-options').isHidden());assert.ok(await page.locator('.pad-deadzone-option').isHidden());
+  await binding('boost').click();await page.keyboard.press('f');assert.equal(await binding('boost').innerText(),'F');
+  await page.selectOption('#control-mode','mouse');
+  assert.equal(await page.locator('[data-bind-device="keys"],[data-bind-device="pad"]').count(),0,'only mouse bindings are shown');
+  assert.ok(await page.locator('#mouse-options').isVisible());assert.ok(await page.locator('.pad-deadzone-option').isHidden());
+  await binding('jump','mouse',1).click();await page.mouse.click(100,100,{button:'middle'});assert.equal(await binding('jump','mouse',1).innerText(),'MMB');
+  assert.deepEqual(await page.evaluate(()=>window.__freeplay.input.config.keys.jump),['Space'],'mouse rebinding preserves keyboard jump');
+  assert.equal(await page.evaluate(()=>window.__freeplay.input.config.keys.boost[0]),'KeyF');
+  await page.locator('#mouse-sensitivity-number').fill('25');await page.locator('#mouse-sensitivity-number').dispatchEvent('input');
+  assert.equal(await page.evaluate(()=>window.__freeplay.input.config.mouseSensitivity),25);
+  await page.locator('#mouse-sensitivity-number').fill('1.25');await page.locator('#mouse-sensitivity-number').dispatchEvent('input');
+  await page.screenshot({path:'test-results/controls-relative-mouse.png'});
+  await page.click('#bindings-done');await page.click('#start');
+  await page.waitForFunction(()=>document.pointerLockElement===document.querySelector('#arena'),null,{timeout:5000});
+  assert.ok((await move(2,0)).mouseSteer>.05,'small relative motion responds immediately');
+  await page.waitForTimeout(180);assert.equal((await controls()).mouseSteer,0,'stopping returns to neutral');
+  assert.ok((await move(80,0)).steer<-.95,'rightward motion steers right regardless of screen coordinates');
+  await page.evaluate(()=>{window.__moveTimer=setInterval(()=>document.querySelector('#arena').dispatchEvent(new MouseEvent('mousemove',{bubbles:true,movementX:4,movementY:0})),16);});
+  await page.keyboard.down('w');await advance(75);await page.keyboard.up('w');await page.evaluate(()=>clearInterval(window.__moveTimer));
+  assert.ok(await page.evaluate(()=>window.__freeplay.state()[0]>5),'relative steering affects RocketSim');
+  await page.keyboard.press('r');await page.waitForTimeout(180);
+  await page.keyboard.down('w');assert.equal((await controls()).pitch,-1,'keyboard down-pitch works in Mouse Pilot');await page.keyboard.up('w');
+  await page.keyboard.down('s');assert.equal((await controls()).pitch,1,'keyboard up-pitch works in Mouse Pilot');await page.keyboard.up('s');
+  await page.evaluate(()=>{window.__moveTimer=setInterval(()=>document.querySelector('#arena').dispatchEvent(new MouseEvent('mousemove',{bubbles:true,movementX:0,movementY:-5})),16);});
+  await page.keyboard.down('Space');await advance(25);await page.keyboard.up('Space');await page.evaluate(()=>clearInterval(window.__moveTimer));
+  assert.ok(await page.evaluate(()=>window.__freeplay.state()[5]>.03),'relative mouse pitch rotates the airborne car');
+  await page.keyboard.press('r');
+  await page.evaluate(()=>{
+    window.__testPad={id:'Test standard controller',mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+    Object.defineProperty(navigator,'getGamepads',{value:()=>[window.__testPad],configurable:true});
+    window.__testPad.axes[0]=-.7;window.__testPad.buttons[7]={pressed:true,value:1};
+  });
+  const pad=await controls();assert.ok(pad.steer>.5);assert.equal(pad.mouseSteer,0);
+  await setButton(7,0);await page.evaluate(()=>window.__testPad.axes[0]=0);assert.ok((await move(20,0)).mouseSteer>.2,'mouse takes over without stale steering');
+  await openBindings();assert.equal(await page.evaluate(()=>document.pointerLockElement),null,'settings release the mouse');
+  await page.selectOption('#control-mode','gamepad');
+  assert.equal(await page.locator('[data-bind-device="keys"],[data-bind-device="mouse"]').count(),0,'only gamepad bindings are shown');
+  assert.ok(await page.locator('#mouse-options').isHidden());assert.ok(await page.locator('.pad-deadzone-option').isVisible());
+  await binding('boost','pad').click();await page.waitForFunction(()=>window.__freeplay.controlSettings.capturing?.ready);
+  await setButton(5,1);await page.waitForFunction(()=>window.__freeplay.input.config.pad.boost==='Button5');await setButton(5,0);
+  await page.selectOption('#control-mode','mouse');await page.locator('#invert-mouse-pitch').check();
+  await page.click('#bindings-done');await page.click('#resume');
+  assert.ok((await move(0,-80)).pitch<-.9,'pitch inversion works');
+  await page.keyboard.down('f');assert.equal((await controls()).boost,1);await page.keyboard.up('f');
+  await setButton(5,1);assert.equal((await controls()).boost,1);await setButton(5,0);
+  await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.__freeplay&&!document.querySelector('#start').disabled,null,{timeout:60000});
+  await page.evaluate(()=>window.__freeplay.scene.antialias.render=()=>{});
+  const saved=await page.evaluate(()=>window.__freeplay.input.config);
+  assert.equal(saved.mode,'mouse');assert.equal(saved.invertMousePitch,true);assert.equal(saved.keys.boost[0],'KeyF');assert.equal(saved.mouseButtons.jump[1],'Mouse1');assert.equal(saved.pad.boost,'Button5');
+  await page.click('#menu-controls');await page.click('#bindings-defaults');assert.equal(await page.evaluate(()=>window.__freeplay.input.config.keys.boost[0]),'KeyF','restoring mouse defaults preserves keyboard bindings');
+  assert.equal(await page.evaluate(()=>window.__freeplay.input.config.pad.boost),'Button5','restoring mouse defaults preserves controller bindings');
+  await page.selectOption('#control-mode','keyboard');await page.click('#bindings-defaults');assert.equal(await binding('boost').innerText(),'B');
+  await page.selectOption('#control-mode','mouse');await page.setViewportSize({width:844,height:390});await page.click('#bindings-done');assert.ok(await page.locator('#bindings').isHidden());
+  // Existing mixed slots migrate into the right device without losing custom keys.
+  await page.evaluate(()=>localStorage.setItem('nitromafia-controls-v1',JSON.stringify({mode:'mouse',modeExplicit:true,mouseDeadzone:.2,keys:{jump:['KeyJ','Mouse4'],boost:['Mouse0','KeyF']}})));
+  await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.__freeplay,null,{timeout:60000});
+  const migrated=await page.evaluate(()=>window.__freeplay.input.config);assert.deepEqual(migrated.keys.jump,['KeyJ']);assert.deepEqual(migrated.mouseButtons.jump,['Mouse4']);assert.deepEqual(migrated.keys.boost,['KeyF']);assert.equal(migrated.mouseDeadzone,0);
+  assert.deepEqual(errors,[]);console.log('Controls passed: relative/raw captured mouse, immediate small input, auto return, actual steering/pitch, keyboard pitch in Mouse Pilot, 25x sensitivity, separate device views/bindings/defaults, gamepad takeover/remap, persistence, short-screen editor and legacy migration.');
+}catch(error){await page.screenshot({path:'test-results/controls-failure.png'}).catch(()=>{});throw error;}
+finally{await browser.close();}

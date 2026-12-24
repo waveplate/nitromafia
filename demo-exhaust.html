@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nitromafia — Jet Exhaust & Mach Diamonds Demo</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #070e17;
+      --card-bg: rgba(10, 20, 32, 0.90);
+      --border: rgba(110, 180, 220, 0.25);
+      --accent: #5ed6ff;
+      --text: #e6f4fc;
+      --text-muted: #8ab0c6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: var(--text); }
+    #canvas-container { width: 100%; height: 100%; position: absolute; inset: 0; }
+    canvas { width: 100%; height: 100%; display: block; }
+
+    #ui-panel {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      width: 375px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      z-index: 10;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+      font-size: 13px;
+    }
+    #ui-panel::-webkit-scrollbar { width: 6px; }
+    #ui-panel::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 3px; }
+
+    .header { margin-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 10px; }
+    .header h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.5px; color: #fff; display: flex; align-items: center; justify-content: space-between; }
+    .header h1 span { font-size: 11px; background: rgba(94, 214, 255, 0.15); color: var(--accent); padding: 2px 8px; border-radius: 20px; border: 1px solid rgba(94, 214, 255, 0.3); }
+    .header p { font-size: 12px; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
+
+    .section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin: 16px 0 8px; }
+
+    .control-row { margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; }
+    .control-row label { display: flex; justify-content: space-between; align-items: center; font-weight: 500; font-size: 12px; }
+    .num-input {
+      width: 74px;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-family: 'Share Tech Mono', monospace, Consolas, Courier;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-align: right;
+      outline: none;
+      transition: all 0.15s;
+    }
+    .num-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 8px rgba(94, 214, 255, 0.4);
+      background: rgba(0, 20, 35, 0.8);
+    }
+    .control-row input[type="range"] {
+      width: 100%; height: 5px; -webkit-appearance: none; background: rgba(255, 255, 255, 0.12); border-radius: 3px; outline: none;
+    }
+    .control-row input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); cursor: pointer; box-shadow: 0 0 6px var(--accent);
+    }
+
+    .btn-group { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }
+    .btn-group.four-col { grid-template-columns: repeat(4, 1fr); }
+    .btn-group.five-col { grid-template-columns: repeat(5, 1fr); }
+    button.btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text);
+      padding: 7px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+    button.btn:hover { background: rgba(94, 214, 255, 0.15); border-color: var(--accent); color: #fff; }
+    button.btn.active { background: var(--accent); color: #05101a; border-color: var(--accent); font-weight: 700; }
+
+    select.preset-select {
+      width: 100%;
+      background: #0d1a29;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-bottom: 12px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    #camera-info {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 11px;
+      color: var(--text-muted);
+      pointer-events: none;
+      line-height: 1.4;
+    }
+    #camera-info b { color: #fff; }
+
+    .color-swatch-bar {
+      height: 8px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #1845bb, #3ea2ff 35%, #ff9525 65%, #ffeb90 90%, #ffffff 100%);
+      margin: 8px 0 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <div id="ui-panel">
+    <div class="header">
+      <h1>Jet Exhaust & Mach Diamonds <span>LIVE DEMO</span></h1>
+      <p>Interactive supersonic afterburner with electric blue mantle & incandescent orange shock diamonds.</p>
+    </div>
+
+    <div class="color-swatch-bar" title="Jet afterburner color spectrum: sapphire/cyan mantle into incandescent amber/gold shock diamonds"></div>
+
+    <div class="section-title">Burner Output Configuration</div>
+    <div class="btn-group">
+      <button class="btn active" id="mode-5-stack">5 Per Stack (10 Jets)</button>
+      <button class="btn" id="mode-2-stack">2 Merged Plumes</button>
+    </div>
+
+    <div class="section-title">Color & Dynamics Preset</div>
+    <select id="preset-select" class="preset-select">
+      <option value="userLocked" selected>User Locked-In (5 Per Stack, Gradual Taper)</option>
+      <option value="realistic">Realistic Fighter Jet (F-15 / F-16 Reheat)</option>
+      <option value="highContrast">High-Contrast Mach Diamonds (Vivid Disks)</option>
+      <option value="deepBlueAmber">Deep Sapphire Mantle & Amber Core</option>
+      <option value="pureSupersonic">Pure Supersonic Stream (Tight Barrel Nodes)</option>
+    </select>
+
+    <div class="section-title">Camera Perspectives</div>
+    <div class="btn-group five-col">
+      <button class="btn active" id="cam-behind">Rear</button>
+      <button class="btn" id="cam-side">Side</button>
+      <button class="btn" id="cam-closeup">Nozzle</button>
+      <button class="btn" id="cam-perspective">Angle</button>
+      <button class="btn" id="cam-top">Top</button>
+    </div>
+
+    <div class="section-title">Throttle & Plume Geometry</div>
+    <div class="control-row">
+      <label><span>Boost Throttle</span> <input type="number" id="num-boost" class="num-input" value="1.00" step="0.01"></label>
+      <input type="range" id="param-boost" min="0" max="3" step="0.01" value="1.0">
+    </div>
+    <div class="control-row">
+      <label><span>Vertical Center (Z)</span> <input type="number" id="num-vertical" class="num-input" value="10.00" step="0.1"></label>
+      <input type="range" id="param-vertical" min="0.0" max="25.0" step="0.1" value="10.00">
+    </div>
+    <div class="control-row">
+      <label><span>Plume Length</span> <input type="number" id="num-length" class="num-input" value="123" step="1"></label>
+      <input type="range" id="param-length" min="10" max="600" step="1" value="123">
+    </div>
+    <div class="control-row">
+      <label><span>Plume Radius</span> <input type="number" id="num-radius" class="num-input" value="16.8" step="0.1"></label>
+      <input type="range" id="param-radius" min="0.5" max="60" step="0.1" value="16.8">
+    </div>
+    <div class="control-row">
+      <label><span>Plume Taper</span> <input type="number" id="num-taper" class="num-input" value="0.00" step="0.01"></label>
+      <input type="range" id="param-taper" min="0.0" max="1.0" step="0.01" value="0.00">
+    </div>
+    <div class="control-row">
+      <label><span>Stack Convergence</span> <input type="number" id="num-convergence" class="num-input" value="0.50" step="0.01"></label>
+      <input type="range" id="param-convergence" min="-0.5" max="0.5" step="0.01" value="0.50">
+    </div>
+
+    <div class="section-title">Nozzle Transition & Entry</div>
+    <div class="control-row">
+      <label><span>Corner Fillet (Radius)</span> <input type="number" id="num-fillet" class="num-input" value="0.250" step="0.005"></label>
+      <input type="range" id="param-fillet" min="0" max="0.50" step="0.005" value="0.250">
+    </div>
+    <div class="control-row">
+      <label><span>Nozzle Throat Radius</span> <input type="number" id="num-entry-rad" class="num-input" value="0.10" step="0.02"></label>
+      <input type="range" id="param-entry-rad" min="0.05" max="1.0" step="0.01" value="0.10">
+    </div>
+    <div class="control-row">
+      <label><span>Entrance Fade Length</span> <input type="number" id="num-entry-fade" class="num-input" value="0.000" step="0.005"></label>
+      <input type="range" id="param-entry-fade" min="0" max="0.20" step="0.005" value="0.000">
+    </div>
+    <div class="control-row">
+      <label><span>Plume Cavity Glow</span> <input type="number" id="num-cavity" class="num-input" value="600.00" step="1.0"></label>
+      <input type="range" id="param-cavity" min="0" max="600" step="1.0" value="600.00">
+    </div>
+
+    <div class="section-title">Mach Diamonds (Shock Train)</div>
+    <div class="control-row">
+      <label><span>Shock Spacing (Count)</span> <input type="number" id="num-spacing" class="num-input" value="0.190" step="0.001"></label>
+      <input type="range" id="param-spacing" min="0.005" max="0.40" step="0.001" value="0.190">
+    </div>
+    <div class="control-row">
+      <label><span>Diamond Sharpness</span> <input type="number" id="num-sharpness" class="num-input" value="1.45" step="0.01"></label>
+      <input type="range" id="param-sharpness" min="0.05" max="5.0" step="0.01" value="1.45">
+    </div>
+    <div class="control-row">
+      <label><span>Orange Core Intensity</span> <input type="number" id="num-orange" class="num-input" value="0.11" step="0.01"></label>
+      <input type="range" id="param-orange" min="0" max="25" step="0.01" value="0.11">
+    </div>
+    <div class="control-row">
+      <label><span>Hot Mach Disk Glow</span> <input type="number" id="num-disk" class="num-input" value="1.65" step="0.05"></label>
+      <input type="range" id="param-disk" min="0" max="30" step="0.05" value="1.65">
+    </div>
+
+    <div class="section-title">Blue Outer Mantle</div>
+    <div class="control-row">
+      <label><span>Blue Mantle Intensity</span> <input type="number" id="num-blue" class="num-input" value="1.65" step="0.01"></label>
+      <input type="range" id="param-blue" min="0" max="25" step="0.01" value="1.65">
+    </div>
+    <div class="control-row">
+      <label><span>Mantle Translucency</span> <input type="number" id="num-trans" class="num-input" value="0.10" step="0.01"></label>
+      <input type="range" id="param-trans" min="0" max="10.0" step="0.01" value="0.10">
+    </div>
+
+    <div class="section-title">Turbulence & Flutter Controls</div>
+    <div class="control-row">
+      <label><span>Turbulence Strength</span> <input type="number" id="num-turb" class="num-input" value="1.55" step="0.01"></label>
+      <input type="range" id="param-turb" min="0" max="10.0" step="0.01" value="1.55">
+    </div>
+    <div class="control-row">
+      <label><span>Flutter Frequency</span> <input type="number" id="num-flutter-freq" class="num-input" value="1.0" step="0.5"></label>
+      <input type="range" id="param-flutter-freq" min="0" max="200" step="0.5" value="1.0">
+    </div>
+    <div class="control-row">
+      <label><span>Flutter Speed</span> <input type="number" id="num-flutter-speed" class="num-input" value="200.0" step="0.5"></label>
+      <input type="range" id="param-flutter-speed" min="0" max="200" step="0.5" value="200.0">
+    </div>
+
+    <div class="section-title">Display Settings</div>
+    <div class="btn-group">
+      <button class="btn" id="toggle-car">Hide Car Model</button>
+      <button class="btn" id="toggle-bg">Dark / Arena BG</button>
+    </div>
+  </div>
+
+  <div id="camera-info">
+    <b>OrbitControls:</b> Left Click + Drag to Rotate · Scroll to Zoom · Right Click to Pan<br>
+    <i>Tip: You can type any number directly into the value boxes!</i>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { getExhaustNoise } from '/src/exhaust-noise.js';
+
+    // ---- Scene, Camera, Renderer Setup ----
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x060d15);
+
+    const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 2, 5000);
+    camera.up.set(0, 0, 1); // Z is up to match RocketSim & Octane car coords
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.maxDistance = 1200;
+    controls.minDistance = 20;
+
+    // Set initial camera behind the car
+    function setCameraBehind() {
+      camera.position.set(-240, 0, 42);
+      controls.target.set(-40, 0, 14);
+      controls.update();
+    }
+    function setCameraSide() {
+      camera.position.set(-110, -200, 16);
+      controls.target.set(-110, 0, 14);
+      controls.update();
+    }
+    function setCameraCloseup() {
+      camera.position.set(-82, -58, 14);
+      controls.target.set(-50, -9, 10.68);
+      controls.update();
+    }
+    function setCameraPerspective() {
+      camera.position.set(-200, 130, 68);
+      controls.target.set(-65, 0, 14);
+      controls.update();
+    }
+    function setCameraTop() {
+      camera.position.set(-90, 0, 300);
+      controls.target.set(-90, 0, 14);
+      controls.update();
+    }
+    setCameraBehind();
+
+    // Lighting
+    const ambient = new THREE.AmbientLight(0x4a7090, 1.2);
+    scene.add(ambient);
+    const sun = new THREE.DirectionalLight(0xfff5e6, 2.0);
+    sun.position.set(150, 200, 300);
+    scene.add(sun);
+    const rim = new THREE.DirectionalLight(0x40a0e0, 1.0);
+    rim.position.set(-200, -100, -50);
+    scene.add(rim);
+
+    // Ground Grid
+    const grid = new THREE.GridHelper(800, 40, 0x1b4a68, 0x0c2538);
+    grid.rotation.x = Math.PI / 2;
+    grid.position.z = -18;
+    scene.add(grid);
+
+    // ---- Car Model ----
+    const carGroup = new THREE.Group();
+    scene.add(carGroup);
+
+    const STACKS = [-9.005, 9.005];
+    const STACK_MIDDLE = 10.68;
+    const STACK_HALF_HEIGHT = 9.34;
+    const HOLE_OFFSETS = [-2, -1, 0, 1, 2].map(i => i * 4.67);
+
+    // Procedural placeholder nozzle rings while GLTF loads
+    const nozzleMat = new THREE.MeshStandardMaterial({ color: 0x1a2634, metalness: 0.9, roughness: 0.3 });
+    const nozzlePlaceholders = [];
+    for (const y of STACKS) {
+      for (const off of HOLE_OFFSETS) {
+        const mesh = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 6, 16), nozzleMat);
+        mesh.rotation.z = Math.PI / 2;
+        mesh.position.set(-48, y, STACK_MIDDLE + off);
+        carGroup.add(mesh);
+        nozzlePlaceholders.push(mesh);
+      }
+    }
+
+    let octaneModel = null;
+    new GLTFLoader().load('/models/octane.glb', gltf => {
+      octaneModel = gltf.scene;
+      octaneModel.name = 'OctaneModel';
+      octaneModel.rotation.x = Math.PI / 2;
+      octaneModel.position.set(6.5, 0, -15.3);
+      carGroup.add(octaneModel);
+      nozzlePlaceholders.forEach(m => m.visible = false);
+    }, undefined, err => console.log('Octane load notice:', err));
+
+    // ---- Shader & Volumetric Jet Exhaust Material ----
+    const exhaustNoise = getExhaustNoise();
+
+    const vertexShader = `
+      varying vec3 vPosition;
+      varying vec3 vCamera;
+      varying vec3 vSize;
+      varying float vSeed;
+
+      void main() {
+        mat4 world = modelMatrix * instanceMatrix;
+        vPosition = position;
+        vCamera = (inverse(world) * vec4(cameraPosition, 1.0)).xyz;
+        vSize = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
+        vSeed = instanceMatrix[3].y * 0.13;
+        gl_Position = projectionMatrix * viewMatrix * world * vec4(position, 1.0);
+      }
+    `;
+
+    const fragmentShader = `
+      uniform float time;
+      uniform float boost;
+      uniform highp sampler3D noiseVolume;
+
+      uniform float spacing;
+      uniform float sharpness;
+      uniform float orangeIntensity;
+      uniform float diskGlow;
+      uniform float blueIntensity;
+      uniform float mantleTranslucency;
+      uniform float turbulence;
+      uniform float flutterFreq;
+      uniform float flutterSpeed;
+      uniform float taperAmount;
+      uniform float cornerFillet;
+      uniform float entryRadius;
+      uniform float entryFade;
+      uniform float cavityGlow;
+      uniform float isIndividual;
+
+      varying vec3 vPosition;
+      varying vec3 vCamera;
+      varying vec3 vSize;
+      varying float vSeed;
+
+      // Ray intersection with local unit bounding box [-1, 0] x [-1, 1] x [-1, 1]
+      vec2 span(vec3 origin, vec3 direction) {
+        vec3 inv = 1.0 / (direction + vec3(0.000001));
+        vec3 a = (vec3(-1.0, -1.0, -1.0) - origin) * inv;
+        vec3 b = (vec3(0.0, 1.0, 1.0) - origin) * inv;
+        vec3 near = min(a, b);
+        vec3 far = max(a, b);
+        return vec2(max(0.0, max(max(near.x, near.y), near.z)), min(min(far.x, far.y), far.z));
+      }
+
+      void field(vec3 p, out float density, out vec3 source) {
+        float x = -p.x; // 0.0 at nozzle, 1.0 at tail
+
+        // 1. Aerodynamic plume taper: controllable from straight (0.0) to gradual/gentle taper (e.g. 0.25)
+        float shape = 1.0 - taperAmount * smoothstep(0.04, 1.0, x);
+        vec2 across = p.yz / shape;
+
+        // Turbulence & flutter with dynamic frequency and speed
+        float flutter = x * x * turbulence * 0.12;
+        across += vec2(
+          sin(x * flutterFreq - time * flutterSpeed + vSeed),
+          cos(x * (flutterFreq * 1.13) - time * (flutterSpeed * 1.1) - vSeed)
+        ) * flutter;
+
+        float r = length(across);
+
+        // Overall cylindrical envelope
+        float envelope = exp2(-r * r * 3.0) * (1.0 - smoothstep(0.85, 1.0, r));
+
+        // Corner fillet & nozzle throat flare:
+        // Curves smoothly from nozzle throat opening (entryRadius) out to full plume (1.0)
+        // Eliminates sharp 90-degree corners at the plume attachment
+        float flare = 1.0;
+        if (cornerFillet > 0.001 && x < cornerFillet) {
+          float u = x / cornerFillet;
+          flare = entryRadius + (1.0 - entryRadius) * sqrt(max(0.0, 1.0 - pow(1.0 - u, 2.0)));
+        }
+        float cornerMask = (cornerFillet > 0.001) ? (1.0 - smoothstep(flare * 0.85, flare, r)) : 1.0;
+
+        // Soft axial fade-in so there is no flat razor-sharp cutoff plane at x = 0
+        float axialFade = (entryFade > 0.001) ? smoothstep(0.0, entryFade, x) : 1.0;
+
+        // Outlet merging logic:
+        // When isIndividual > 0.5 (5 plumes per stack), each plume is an individual nozzle
+        // When isIndividual < 0.5 (2 merged stacks), 5 vertical sub-burners merge inside the single tall plume
+        float outlets;
+        if (isIndividual > 0.5) {
+          outlets = exp2(-r * r * 2.8);
+        } else {
+          vec2 lateral = p.yz * vSize.yz;
+          float row = clamp(floor(lateral.y / 4.67 + 0.5), -2.0, 2.0) * 4.67;
+          float outletDistance = length(vec2(lateral.x, lateral.y - row)) / 2.2;
+          outlets = exp2(-outletDistance * outletDistance * 2.5);
+        }
+        float merge = smoothstep(0.0, 0.12, x);
+
+        // Soft, gradual dissipation towards the tail
+        float window = 1.0 - smoothstep(0.55, 1.0, x);
+
+        // 3D procedural noise volume for gas streakiness
+        float noise = texture(noiseVolume, vec3(x * 0.8 - time * 0.7, p.y * 0.25 + vSeed, p.z * 0.25 + 0.37)).r;
+        density = mix(outlets, envelope, merge) * window * (0.80 + noise * 0.20) * (0.5 + 0.5 * mantleTranslucency) * cornerMask * axialFade;
+
+        // 2. Authentic Aeronautic Shock Train (Mach Diamonds)
+        // Spacing sets the period of the repeating shock cells
+        float cells = x / max(spacing, 0.005) - 0.25;
+        float u = fract(cells); // 0 to 1 along each shock cell
+
+        // Inviscid core radius
+        float inviscid = max(0.30, 0.45 * (1.0 - x * 0.22));
+        float rCore = r / inviscid;
+
+        // Sharp 3D bicone/diamond profile:
+        // Mid-cell is widest (u = 0.5), vertices at u = 0.0 and 1.0
+        float axialDiamond = abs(u - 0.5) * 2.0;
+        float diamondDist = axialDiamond + (rCore / max(0.85 * sharpness, 0.01));
+
+        // Distinct, high-contrast diamond core:
+        // Sharp falloff creates clear rhombus silhouette
+        float diamondFill = smoothstep(1.05, 0.70, diamondDist);
+
+        // Oblique shock wave boundary sheet: bright conical shock shell outlining the diamond
+        float shockSheet = exp(-pow((diamondDist - 0.92) / max(0.10 / sharpness, 0.01), 2.0)) * 1.4;
+
+        // Mach disk: brilliant normal shock disk on axis at each shock node
+        float nodeCenter = 1.0 - smoothstep(0.0, 0.15, abs(u - 0.5));
+        float machDisk = nodeCenter * exp(-rCore * rCore * 12.0);
+
+        // Supersonic downstream decay
+        float started = smoothstep(-0.10, 0.05, cells);
+        float downstream = max(cells, 0.0) * spacing;
+        float decay = exp(-downstream * 2.2);
+
+        // Complete Mach diamond intensity
+        float diamondPattern = max(diamondFill * 0.85, shockSheet) * started * decay * smoothstep(0.05, 0.4, boost);
+        float diskPattern = machDisk * started * decay * smoothstep(0.05, 0.4, boost);
+
+        // 3. Realistic Jet Engine Colors: Spatially-Separated Blue & Orange
+        // Outer mantle: Electric sapphire / cobalt blue sleeve (hollow in core so orange pops)
+        float blueSleeve = exp(-pow((r - 0.50) / 0.28, 2.0)) * (0.7 + 0.3 * noise);
+        float blueShear = exp(-pow((r - 0.72) / 0.16, 2.0)) * 0.8;
+        vec3 blueMantle = (vec3(0.02, 0.18, 1.6) * blueSleeve + vec3(0.05, 0.50, 1.8) * blueShear) * blueIntensity * window * cornerMask * axialFade;
+
+        // Core Mach diamonds: Saturated, fiery incandescent orange & golden-white
+        // - Deep fiery amber shock boundary
+        vec3 amberShock = vec3(4.5, 1.25, 0.04) * diamondPattern * orangeIntensity;
+        // - Luminous golden-yellow inner diamond
+        vec3 goldDiamond = vec3(5.2, 3.4, 0.25) * pow(diamondPattern, 2.2) * (orangeIntensity * 0.85);
+        // - Blazing white-hot Mach disk on the axis
+        vec3 whiteHotDisk = vec3(5.8, 5.0, 3.2) * diskPattern * diskGlow;
+
+        vec3 incandescentDiamonds = amberShock + goldDiamond + whiteHotDisk;
+
+        // Deep nozzle cavity glow: strictly pinpoint deep inside nozzle hole (r < 0.25), zero on outer plume
+        float cavityPoint = (1.0 - smoothstep(0.0, 0.025, x)) * exp(-r * r * 35.0);
+        vec3 cavityOrange = vec3(3.5, 1.25, 0.1) * cavityPoint * cavityGlow * (orangeIntensity * 0.5);
+
+        source = blueMantle + incandescentDiamonds + cavityOrange;
+      }
+
+      void main() {
+        vec3 ray = normalize(vPosition - vCamera);
+        vec2 hit = span(vCamera, ray);
+        if (hit.y <= hit.x) discard;
+
+        vec3 physicalRay = normalize(ray * vSize);
+        float steps = ceil(mix(18.0, 36.0, abs(physicalRay.x)));
+        float stepSize = (hit.y - hit.x) / steps;
+        float physicalStep = length(ray * vSize) * stepSize;
+
+        vec3 light = vec3(0.0);
+        float transmittance = 1.0;
+
+        for (int i = 0; i < 36; i++) {
+          if (float(i) >= steps) break;
+          vec3 p = vCamera + ray * (hit.x + (float(i) + 0.5) * stepSize);
+          float density;
+          vec3 source;
+          field(p, density, source);
+
+          float alpha = 1.0 - exp(-density * physicalStep * 0.042);
+          light += transmittance * source * alpha;
+          transmittance *= 1.0 - alpha;
+          if (transmittance < 0.012) break;
+        }
+
+        float alpha = 1.0 - transmittance;
+        if (alpha < 0.001) discard;
+
+        gl_FragColor = vec4(light / max(alpha, 0.0001), alpha);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        gl_FragColor.rgb *= gl_FragColor.a;
+      }
+    `;
+
+    const uniforms = {
+      time: { value: 0 },
+      boost: { value: 1.0 },
+      noiseVolume: { value: exhaustNoise },
+      spacing: { value: 0.110 },
+      sharpness: { value: 1.41 },
+      orangeIntensity: { value: 0.10 },
+      diskGlow: { value: 1.65 },
+      blueIntensity: { value: 1.76 },
+      mantleTranslucency: { value: 5.00 },
+      turbulence: { value: 3.00 },
+      flutterFreq: { value: 92.5 },
+      flutterSpeed: { value: 80.0 },
+      taperAmount: { value: 0.00 },
+      cornerFillet: { value: 0.250 },
+      entryRadius: { value: 0.10 },
+      entryFade: { value: 0.000 },
+      cavityGlow: { value: 300.00 },
+      isIndividual: { value: 1.0 }
+    };
+
+    const jetMaterial = new THREE.ShaderMaterial({
+      name: 'RealisticJetExhaust',
+      uniforms,
+      vertexShader,
+      fragmentShader,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.BackSide,
+      toneMapped: true,
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.OneFactor,
+      blendDst: THREE.OneMinusSrcAlphaFactor,
+      blendSrcAlpha: THREE.OneFactor,
+      blendDstAlpha: THREE.OneMinusSrcAlphaFactor
+    });
+
+    // Exhaust Geometry
+    const boxGeom = new THREE.BoxGeometry(1, 2, 2);
+    boxGeom.translate(-0.5, 0, 0);
+
+    // Mode 1: 5 exhausts per burner output (10 plumes total: 5 on left, 5 on right)
+    const plumes10 = new THREE.InstancedMesh(boxGeom, jetMaterial, 10);
+    plumes10.frustumCulled = false;
+    plumes10.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    scene.add(plumes10);
+
+    // Mode 2: 2 merged plumes (original merged stacks)
+    const plumes2 = new THREE.InstancedMesh(boxGeom, jetMaterial, 2);
+    plumes2.frustumCulled = false;
+    plumes2.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    plumes2.visible = false;
+    scene.add(plumes2);
+
+    // Nozzle halo sprites
+    const haloCanvas = document.createElement('canvas');
+    haloCanvas.width = haloCanvas.height = 64;
+    const ctx = haloCanvas.getContext('2d');
+    const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, '#fff0d899');
+    grad.addColorStop(0.25, '#ff8d2a55');
+    grad.addColorStop(0.55, '#1e75ff22');
+    grad.addColorStop(1, '#00000000');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 64, 64);
+
+    const haloTexture = new THREE.CanvasTexture(haloCanvas);
+    haloTexture.colorSpace = THREE.SRGBColorSpace;
+    const haloMat = new THREE.SpriteMaterial({
+      map: haloTexture,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+
+    // 10 halos for individual holes
+    const halos10 = [];
+    for (const y of STACKS) {
+      for (const offset of HOLE_OFFSETS) {
+        const sprite = new THREE.Sprite(haloMat);
+        sprite.position.set(-50.8, y, STACK_MIDDLE + offset);
+        scene.add(sprite);
+        halos10.push(sprite);
+      }
+    }
+
+    // 2 halos for merged stacks
+    const halos2 = STACKS.map(y => {
+      const sprite = new THREE.Sprite(haloMat);
+      sprite.position.set(-50.8, y, STACK_MIDDLE);
+      sprite.visible = false;
+      scene.add(sprite);
+      return sprite;
+    });
+
+    // ---- Parameters State & Sync ----
+    const params = {
+      boost: 1.0,
+      length: 123,
+      radius: 16.8,
+      vertical: 10.00,
+      taper: 0.00,
+      convergence: 0.50,
+      fillet: 0.250,
+      entryRadius: 0.10,
+      entryFade: 0.000,
+      cavityGlow: 600.00,
+      spacing: 0.190,
+      sharpness: 1.45,
+      orangeIntensity: 0.11,
+      diskGlow: 1.65,
+      blueIntensity: 1.65,
+      mantleTranslucency: 0.10,
+      turbulence: 1.55,
+      flutterFreq: 1.0,
+      flutterSpeed: 200.0,
+      stackMode: '5-stack' // '5-stack' (10 total) or '2-stack'
+    };
+
+    const presets = {
+      userLocked: {
+        spacing: 0.190, sharpness: 1.45, orangeIntensity: 0.11, diskGlow: 1.65, blueIntensity: 1.65, mantleTranslucency: 0.10, turbulence: 1.55, length: 123, radius: 16.8, vertical: 10.00, taper: 0.00, convergence: 0.50, fillet: 0.250, entryRadius: 0.10, entryFade: 0.000, cavityGlow: 600.00, flutterFreq: 1.0, flutterSpeed: 200.0
+      },
+      realistic: {
+        spacing: 0.13, sharpness: 1.0, orangeIntensity: 3.6, diskGlow: 4.0, blueIntensity: 1.4, mantleTranslucency: 0.40, turbulence: 0.18, length: 175, radius: 14.0, vertical: 10.68, taper: 0.35, convergence: 0.15, fillet: 0.080, entryRadius: 0.40, entryFade: 0.035, cavityGlow: 0.00, flutterFreq: 16.0, flutterSpeed: 9.0
+      },
+      highContrast: {
+        spacing: 0.125, sharpness: 1.35, orangeIntensity: 4.8, diskGlow: 6.0, blueIntensity: 1.2, mantleTranslucency: 0.35, turbulence: 0.12, length: 185, radius: 13.5, vertical: 10.68, taper: 0.30, convergence: 0.10, fillet: 0.080, entryRadius: 0.40, entryFade: 0.035, cavityGlow: 0.00, flutterFreq: 18.0, flutterSpeed: 10.0
+      },
+      deepBlueAmber: {
+        spacing: 0.14, sharpness: 1.1, orangeIntensity: 3.2, diskGlow: 3.5, blueIntensity: 2.0, mantleTranslucency: 0.50, turbulence: 0.22, length: 170, radius: 14.5, vertical: 10.68, taper: 0.25, convergence: 0.14, fillet: 0.080, entryRadius: 0.40, entryFade: 0.035, cavityGlow: 0.00, flutterFreq: 14.0, flutterSpeed: 7.0
+      },
+      pureSupersonic: {
+        spacing: 0.11, sharpness: 1.5, orangeIntensity: 4.2, diskGlow: 5.0, blueIntensity: 1.5, mantleTranslucency: 0.32, turbulence: 0.10, length: 195, radius: 12.5, vertical: 10.68, taper: 0.20, convergence: 0.08, fillet: 0.080, entryRadius: 0.40, entryFade: 0.035, cavityGlow: 0.00, flutterFreq: 20.0, flutterSpeed: 12.0
+      }
+    };
+
+    function applyParams() {
+      uniforms.boost.value = params.boost;
+      uniforms.spacing.value = params.spacing;
+      uniforms.sharpness.value = params.sharpness;
+      uniforms.orangeIntensity.value = params.orangeIntensity;
+      uniforms.diskGlow.value = params.diskGlow;
+      uniforms.blueIntensity.value = params.blueIntensity;
+      uniforms.mantleTranslucency.value = params.mantleTranslucency;
+      uniforms.turbulence.value = params.turbulence;
+      uniforms.flutterFreq.value = params.flutterFreq;
+      uniforms.flutterSpeed.value = params.flutterSpeed;
+      uniforms.taperAmount.value = params.taper;
+      uniforms.cornerFillet.value = params.fillet;
+      uniforms.entryRadius.value = params.entryRadius;
+      uniforms.entryFade.value = params.entryFade;
+      uniforms.cavityGlow.value = params.cavityGlow;
+      uniforms.isIndividual.value = (params.stackMode === '5-stack') ? 1.0 : 0.0;
+
+      plumes10.visible = (params.stackMode === '5-stack');
+      plumes2.visible = (params.stackMode === '2-stack');
+      halos10.forEach(h => h.visible = (params.stackMode === '5-stack'));
+      halos2.forEach(h => h.visible = (params.stackMode === '2-stack'));
+
+      // Sync all controls
+      const sync = (id, val, isFloat = true, places = 2) => {
+        const slider = document.getElementById(`param-${id}`);
+        const num = document.getElementById(`num-${id}`);
+        if (slider) slider.value = val;
+        if (num) num.value = isFloat ? Number(val).toFixed(places) : val;
+      };
+
+      sync('boost', params.boost, true, 2);
+      sync('length', params.length, false);
+      sync('radius', params.radius, true, 1);
+      sync('vertical', params.vertical, true, 2);
+      sync('taper', params.taper, true, 2);
+      sync('convergence', params.convergence, true, 2);
+      sync('fillet', params.fillet, true, 3);
+      sync('entry-rad', params.entryRadius, true, 2);
+      sync('entry-fade', params.entryFade, true, 3);
+      sync('cavity', params.cavityGlow, true, 2);
+      sync('spacing', params.spacing, true, 3);
+      sync('sharpness', params.sharpness, true, 2);
+      sync('orange', params.orangeIntensity, true, 2);
+      sync('disk', params.diskGlow, true, 2);
+      sync('blue', params.blueIntensity, true, 2);
+      sync('trans', params.mantleTranslucency, true, 2);
+      sync('turb', params.turbulence, true, 2);
+      sync('flutter-freq', params.flutterFreq, true, 1);
+      sync('flutter-speed', params.flutterSpeed, true, 1);
+    }
+
+    // Bidirectional control binding: slider <-> number input with NO artificial limits!
+    function bindControl(id, key, isFloat = true) {
+      const slider = document.getElementById(`param-${id}`);
+      const num = document.getElementById(`num-${id}`);
+      if (!slider || !num) return;
+
+      slider.addEventListener('input', () => {
+        const val = isFloat ? parseFloat(slider.value) : parseInt(slider.value, 10);
+        params[key] = val;
+        num.value = slider.value;
+        applyParams();
+      });
+
+      num.addEventListener('input', () => {
+        const val = parseFloat(num.value);
+        if (!isNaN(val)) {
+          params[key] = val;
+          slider.value = val; // visually reflects within slider bounds, but params holds exact value!
+          applyParams();
+        }
+      });
+    }
+
+    bindControl('boost', 'boost', true);
+    bindControl('length', 'length', false);
+    bindControl('radius', 'radius', true);
+    bindControl('vertical', 'vertical', true);
+    bindControl('taper', 'taper', true);
+    bindControl('convergence', 'convergence', true);
+    bindControl('fillet', 'fillet', true);
+    bindControl('entry-rad', 'entryRadius', true);
+    bindControl('entry-fade', 'entryFade', true);
+    bindControl('cavity', 'cavityGlow', true);
+    bindControl('spacing', 'spacing', true);
+    bindControl('sharpness', 'sharpness', true);
+    bindControl('orange', 'orangeIntensity', true);
+    bindControl('disk', 'diskGlow', true);
+    bindControl('blue', 'blueIntensity', true);
+    bindControl('trans', 'mantleTranslucency', true);
+    bindControl('turb', 'turbulence', true);
+    bindControl('flutter-freq', 'flutterFreq', true);
+    bindControl('flutter-speed', 'flutterSpeed', true);
+
+    document.getElementById('mode-5-stack').addEventListener('click', () => {
+      params.stackMode = '5-stack';
+      document.getElementById('mode-5-stack').classList.add('active');
+      document.getElementById('mode-2-stack').classList.remove('active');
+      applyParams();
+    });
+    document.getElementById('mode-2-stack').addEventListener('click', () => {
+      params.stackMode = '2-stack';
+      document.getElementById('mode-2-stack').classList.add('active');
+      document.getElementById('mode-5-stack').classList.remove('active');
+      applyParams();
+    });
+
+    document.getElementById('preset-select').addEventListener('change', e => {
+      const p = presets[e.target.value];
+      if (p) {
+        Object.assign(params, p);
+        applyParams();
+      }
+    });
+
+    const camButtons = [
+      { id: 'cam-behind', fn: setCameraBehind },
+      { id: 'cam-side', fn: setCameraSide },
+      { id: 'cam-closeup', fn: setCameraCloseup },
+      { id: 'cam-perspective', fn: setCameraPerspective },
+      { id: 'cam-top', fn: setCameraTop }
+    ];
+    camButtons.forEach(({ id, fn }) => {
+      const btn = document.getElementById(id);
+      btn.addEventListener('click', () => {
+        camButtons.forEach(b => document.getElementById(b.id).classList.remove('active'));
+        btn.classList.add('active');
+        fn();
+      });
+    });
+
+    let carVisible = true;
+    document.getElementById('toggle-car').addEventListener('click', e => {
+      carVisible = !carVisible;
+      carGroup.visible = carVisible;
+      e.target.textContent = carVisible ? 'Hide Car Model' : 'Show Car Model';
+    });
+
+    let darkBg = true;
+    document.getElementById('toggle-bg').addEventListener('click', () => {
+      darkBg = !darkBg;
+      scene.background.setHex(darkBg ? 0x060d15 : 0x142838);
+      grid.visible = darkBg;
+    });
+
+    // Window resize
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // ---- Render Loop ----
+    const matrix = new THREE.Matrix4();
+    const scale = new THREE.Vector3();
+    const position = new THREE.Vector3();
+    const rotation = new THREE.Quaternion();
+    const pitchAxis = new THREE.Vector3(0, 1, 0);
+
+    const startTime = performance.now();
+    function animate() {
+      requestAnimationFrame(animate);
+      const time = (performance.now() - startTime) * 0.001;
+      uniforms.time.value = time;
+
+      // Subtle aerodynamic exhaust flicker
+      const flicker = 0.985 + 0.01 * Math.sin(time * 28.0) + 0.005 * Math.sin(time * 48.0);
+      const len = params.length * params.boost * flicker;
+      const rad = (params.radius * 0.4 + params.radius * 0.6 * params.boost);
+      const centerZ = params.vertical;
+
+      if (params.stackMode === '5-stack') {
+        // 5 individual plumes per stack: each is circular around its hole
+        scale.set(len, rad, rad);
+        let idx = 0;
+        for (const y of STACKS) {
+          for (let k = 0; k < HOLE_OFFSETS.length; k++) {
+            const offset = HOLE_OFFSETS[k];
+
+            // Inward convergence angle: outer nozzles angle slightly towards center (centerZ)
+            // offset is in [-9.34, 9.34], top nozzles pitch down, bottom nozzles pitch up
+            const pitch = - (offset / 9.34) * (params.convergence * 0.12);
+            rotation.setFromAxisAngle(pitchAxis, pitch);
+
+            position.set(-50.6, y, centerZ + offset);
+            matrix.compose(position, rotation, scale);
+            plumes10.setMatrixAt(idx, matrix);
+
+            halos10[idx].position.set(-50.8, y, centerZ + offset);
+            halos10[idx].scale.set(4 + 1.2 * params.boost, 4 + 1.2 * params.boost, 1);
+            halos10[idx].material.opacity = (0.2 + 0.3 * params.boost) * (params.boost > 0.05 ? 1 : 0);
+            idx++;
+          }
+        }
+        plumes10.instanceMatrix.needsUpdate = true;
+      } else {
+        // 2 merged plumes
+        rotation.identity();
+        scale.set(len, rad, rad + STACK_HALF_HEIGHT);
+        for (let i = 0; i < STACKS.length; i++) {
+          position.set(-50.6, STACKS[i], centerZ);
+          matrix.compose(position, rotation, scale);
+          plumes2.setMatrixAt(i, matrix);
+
+          halos2[i].position.set(-50.8, STACKS[i], centerZ);
+          halos2[i].scale.set(8 + 3 * params.boost, 20 + 2 * params.boost, 1);
+          halos2[i].material.opacity = (0.2 + 0.3 * params.boost) * (params.boost > 0.05 ? 1 : 0);
+        }
+        plumes2.instanceMatrix.needsUpdate = true;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    applyParams();
+    animate();
+  </script>
+</body>
+</html>

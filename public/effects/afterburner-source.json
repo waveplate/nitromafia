@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/Romainlg29/aeronautic",
+  "revision": "db04669b94ce7aa81ccf1ab87dd229e18f78456f",
+  "license": "MIT",
+  "sources": [
+    "packages/afterburner/src/tsl/plume.ts",
+    "packages/afterburner/src/afterburner-material.ts",
+    "packages/afterburner/src/noise-volume.ts"
+  ],
+  "adaptation": "WebGL GLSL volumetric plume, 16–32 ray samples, elliptical vertical burner stacks, shared 32³ noise volume, blue gas with warm shock cells. The full upstream thermodynamic model and WebGPU renderer are not included."
+}

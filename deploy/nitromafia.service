@@ -1,0 +1,26 @@
+[Unit]
+Description=Nitromafia authoritative RocketSim matchmaking server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nitromafia
+Group=nitromafia
+WorkingDirectory=/var/www/nitromafia
+StateDirectory=nitromafia
+LoadCredential=fullchain.pem:/etc/letsencrypt/live/game.example.com/fullchain.pem
+LoadCredential=privkey.pem:/etc/letsencrypt/live/game.example.com/privkey.pem
+ExecStart=/var/www/nitromafia/bin/nitromafia-server --bind [::]:4433 --http 127.0.0.1:4434 --public-url https://game.example.com:4433/play --origin https://game.example.com --cert %d/fullchain.pem --key %d/privkey.pem --assets /var/www/nitromafia/dist --data-dir /var/lib/nitromafia
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGINT
+TimeoutStopSec=15
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

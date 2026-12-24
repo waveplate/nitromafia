@@ -1,0 +1,154 @@
+:root{--nitro-text-ready:1;--ui-font:Arial,Helvetica,system-ui,sans-serif;--muted:#b7cedd}
+body{font-family:var(--ui-font);font-size:16px;font-weight:600;line-height:1.45}
+button,input,select{font-family:var(--ui-font);font-weight:700}
+kbd{font-family:var(--ui-font);font-size:12px;font-weight:700;letter-spacing:.2px;padding:5px 7px;color:#e2f3ff}
+.eyebrow,.panel-heading{font-family:var(--ui-font);font-size:13px;font-weight:700;letter-spacing:1.2px;color:#bfebff}
+.console-header h1{font-size:clamp(26px,2.5vw,36px);letter-spacing:3px}
+.console-header h1 span,.console-page{font-family:var(--ui-font);font-size:13px;font-weight:700;letter-spacing:1.3px;color:#bed5e3}
+.menu-choice .menu-name{font-size:clamp(22px,2vw,30px);letter-spacing:1px}
+.menu-node{font-family:var(--ui-font);font-size:14px;font-weight:800}
+#welcome .console-nav{inset:0;width:100%;max-width:none;display:block;pointer-events:none}
+#welcome .console-nav .menu-choice{position:absolute;left:0;top:0;margin-left:0;pointer-events:auto;transform:translate3d(var(--arc-x,0px),var(--arc-y,0px),0) skewX(-5deg);transition:color .15s,background .15s,box-shadow .15s;will-change:transform}
+#welcome .console-nav .menu-node{left:-68px;top:calc(50% - 24px);width:48px;height:48px}
+#welcome .console-nav .menu-description{position:absolute;left:57%;top:82%;width:36%;max-width:510px;margin:0;padding:0}
+.menu-orbit{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.menu-orbit path{fill:none;stroke:#8bd9f44d;stroke-width:1.5}
+body:not(.booting) #load-label{display:none}
+.menu-description{font:600 16px/1.6 var(--ui-font);color:#c0d5e2;letter-spacing:.2px}
+#load-label,#load-detail{font:700 13px/1.5 var(--ui-font);color:#b9d8e8;letter-spacing:.8px}
+.console-footer{font:700 13px/1.4 var(--ui-font);letter-spacing:.3px;color:#b3cedf}
+.console-footer #welcome-steering,.console-footer #menu-input-hint{font-size:13px;color:#b3cedf;letter-spacing:.5px}
+.console-footer kbd{font:700 12px var(--ui-font);padding:5px;min-width:25px;min-height:25px}
+.orb-caption{font:600 12px/1.5 var(--ui-font);letter-spacing:1px;color:#a3c8db}
+.orb-caption>span:first-child{font-size:14px;letter-spacing:3px}
+.settings-card{width:500px;padding:30px}
+.setting-row{font:600 16px/1.5 var(--ui-font);padding:15px 0}
+.setting-row select,select{font:600 15px var(--ui-font);padding:9px;color:#e3f2fc}
+.setting-row output{font:700 15px var(--ui-font)}
+.primary{font-size:14px;font-weight:700;letter-spacing:.8px;min-height:48px}
+.secondary{font:700 15px var(--ui-font);min-height:43px;letter-spacing:.3px}
+.settings-note{font:600 14px/1.6 var(--ui-font);color:#b5cddd}
+.graphics-options>.eyebrow{font-size:13px;color:#b8e1f4}
+.bindings-card{width:960px}
+#bindings .binding-column-head,#bindings .binding-row{grid-template-columns:minmax(130px,1fr) minmax(170px,1.3fr)}
+#bindings #mouse-options{grid-template-columns:1fr 1fr;gap:18px 24px}
+.sensitivity-entry{float:right;display:flex;align-items:center;gap:5px;color:#bcefff}
+#mouse-sensitivity-number{width:84px;background:#071b2b;color:#e0f4ff;border:1px solid #7badc866;padding:3px 6px;font:700 14px Arial,sans-serif}
+.control-options label{font:700 14px/1.5 var(--ui-font);color:#d0e5f2}
+.control-options p,#mode-description{font:600 15px/1.6 var(--ui-font);color:#b9d1df}
+.control-options output{font-size:14px}
+.binding-column-head{font:700 12px var(--ui-font);color:#aac9dc;letter-spacing:.6px}
+.binding-name{font:600 15px/1.4 var(--ui-font)}
+.binding-name small{font:500 12px/1.5 var(--ui-font);color:#b9cddd}
+.bind-key,.bind-pad{font:700 14px/1.3 var(--ui-font);min-height:36px}
+.binding-bottom>div,#binding-status{font:600 14px/1.5 var(--ui-font);color:#c7dce9}
+.binding-bottom small,#controller-status{font:500 13px/1.5 var(--ui-font);color:#a8c5d8}
+.binding-bottom button,#binding-cancel{font:700 14px var(--ui-font)}
+#capture-prompt{font:700 15px/1.5 var(--ui-font)}
+.brand small{font:700 12px/1.4 var(--ui-font);letter-spacing:.7px;color:#d0e3ed}
+.session{font:700 14px var(--ui-font);letter-spacing:.7px}
+.top-actions button{font-size:24px;font-weight:700}
+#controls{width:350px;max-width:calc(100% - 32px)}
+#controls dl{font:600 15px/1.4 var(--ui-font);row-gap:13px}
+#controls dt{color:#dbeaf5}
+.help-tip,.controller-note,.mouse-help{font:600 14px/1.65 var(--ui-font);color:#c0d8e7}
+.practice-tools .eyebrow{font-size:13px;color:#c1dbe9}
+.practice-tools button{font:600 14px var(--ui-font);padding:7px 10px}
+.practice-tools kbd{font-size:12px;width:24px}
+.speed-block>span,.boost-block span{font:700 13px var(--ui-font);letter-spacing:.6px;color:#d0e7f0}
+.speed-block small{font:700 12px/1.5 var(--ui-font);letter-spacing:.7px;color:#b8f0ff}
+#steering-hud>span{font:700 13px var(--ui-font);letter-spacing:1px}
+#steering-hud>small{font:600 12px var(--ui-font);letter-spacing:.7px}
+#camera-button,.engine-label,.goal-count{font:700 13px var(--ui-font);letter-spacing:.6px;color:#c1d9e7}
+#camera-button kbd{font-size:12px}
+.model-credit{font:500 11px var(--ui-font);color:#a5c3d4}
+#goal-banner small{font:700 15px var(--ui-font);letter-spacing:2px}
+#goal-banner>span{font:700 15px var(--ui-font);letter-spacing:1px}
+#toast{font:600 16px/1.5 var(--ui-font)}
+.match-card p{font:600 16px/1.6 var(--ui-font);color:#bdd5e4}
+#match-clock{font:700 23px var(--ui-font)}
+#match-status{font:700 14px var(--ui-font);letter-spacing:.5px}
+#match-latency{color:#c3dbe8}
+.credits-card dl{font:600 15px/1.5 var(--ui-font)}
+.credits-card dt{font:700 13px var(--ui-font);color:#b0cddd}
+#performance-hud{z-index:19}
+#hud .telemetry{right:35px;bottom:96px;display:block}
+#hud .boost-block{width:168px;height:168px;filter:drop-shadow(0 0 6px #ff9c2433)}
+#hud .boost-block strong{font:600 62px/1 Arial,Helvetica,sans-serif;color:#ffd899;text-shadow:0 0 14px #ff9a3c55}
+#hud .boost-block>div{inset:28px 18px 22px}
+#hud .boost-block span{font:700 13px var(--ui-font);color:#f8d5a0;letter-spacing:1.5px}
+#hud #boost-ring{stroke:#ffb64e;stroke-width:3.5}
+#hud .boost-track{stroke:#f5bc5940;stroke-width:3}
+#hud .boost-ticks{stroke:#ffc36f;stroke-width:3;stroke-dasharray:1.2 4.56;stroke-linecap:butt;opacity:.7}
+#hud #infinity{position:static;font-size:18px;margin-left:3px;color:#ffcf81}
+#hud .speed-block{position:absolute;bottom:-28px;right:0;width:168px;text-align:center;white-space:nowrap}
+#hud .speed-block strong{font:700 20px var(--ui-font);color:#e5eef4}
+#hud .speed-block>span{display:inline;font:700 12px var(--ui-font);margin-left:6px;color:#d0d9e2}
+#hud .speed-block small{position:absolute;bottom:185px;right:0;width:190px;font:700 12px var(--ui-font);color:#d3e0e9;letter-spacing:.6px}
+#hud footer{border:0;align-items:flex-end;bottom:32px}
+#hud #camera-button{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+#hud .camera-main{display:flex;align-items:center;gap:10px;color:#ff7556;font:800 24px var(--ui-font);letter-spacing:.7px;text-shadow:0 0 9px #ff5b3738}
+#hud #camera-dot{width:12px;height:12px;background:#ff6e4a;box-shadow:0 0 10px #ff754988}
+#hud .camera-help{font:700 14px var(--ui-font);color:#e0e7ed;letter-spacing:.5px}
+#hud .camera-help kbd{padding:1px 4px;margin:0;color:#f3f6fa;background:#13202c88}
+#hud .goal-count{margin-right:110px;white-space:nowrap}
+#hud .engine-label{opacity:.85;white-space:nowrap}
+#match-score{gap:0;padding:0;border:0;border-radius:0;box-shadow:0 2px 12px #0006}
+#match-score b{display:grid;place-items:center;color:white;padding:5px 20px;font:500 42px/1.2 var(--ui-font)}
+#score-blue{background:linear-gradient(#287bef,#0857c4)}#score-orange{background:linear-gradient(#ff9e4c,#d56722)}
+#match-clock{padding:0 22px;font:500 28px var(--ui-font);color:#fff}
+body #radio-toggle{font:700 14px var(--ui-font);letter-spacing:.6px}
+body #radio-toggle kbd{font:700 12px var(--ui-font)}
+body #radio-panel{width:430px;font:600 15px/1.5 var(--ui-font)}
+body #radio-panel button{font:700 14px var(--ui-font)}
+body .radio-heading small,body .radio-kicker{font:700 12px/1.5 var(--ui-font);color:#bad6e6;letter-spacing:1px}
+body #radio-track{font:700 18px/1.4 var(--ui-font)}
+body #radio-artists{font:600 15px var(--ui-font);color:#bdd4e2}
+body .radio-progress>span,body #radio-volume-value{font:700 12px var(--ui-font);color:#bfd8e7}
+body .radio-transport label{font:700 11px var(--ui-font);color:#bed9e8}
+body #radio-playback-status,body .radio-shared{font:500 13px/1.6 var(--ui-font);color:#b2ccdc}
+body #radio-search{font:600 16px var(--ui-font)}
+body .radio-track-info strong{font:700 15px/1.4 var(--ui-font)}
+body .radio-track-info>span{font:600 14px var(--ui-font);color:#adcddd}
+body .radio-track-actions button{font:700 12px var(--ui-font)!important}
+body .radio-empty,body #radio-notice{font:600 14px/1.6 var(--ui-font);color:#bfd7e5}
+body #radio-notice.error{color:#ffc0a2}
+body .radio-queued,body #radio-queue-count{font:700 12px var(--ui-font);color:#bad7e8}
+@media(max-aspect-ratio:6/5){
+  .orb-caption{top:44%}.console-nav .menu-name{font-size:22px}.console-footer{font-size:12px}#welcome .console-nav .menu-description{display:none}#welcome .console-nav .menu-node{left:-55px;top:calc(50% - 20px);width:40px;height:40px}
+  body.menu-open #radio-toggle{left:auto;right:7vw;top:92px;bottom:auto}
+  body.menu-open #radio-panel{top:150px;bottom:auto;max-height:calc(100dvh - 166px)}
+}
+@media(max-width:650px){
+  .console-header h1{font-size:23px}.console-header h1 span,.console-page{font-size:11px;letter-spacing:.5px}
+  .menu-choice .menu-name{font-size:19px;letter-spacing:.5px}.menu-node{font-size:13px}
+  .menu-description{font-size:14px}.console-footer,.console-footer #menu-input-hint{font-size:12px}.console-footer>span:first-child{font-size:12px;letter-spacing:.2px}
+  .settings-card{padding:22px}.setting-row{font-size:15px}.setting-row select{font-size:14px}
+  .control-options label{font-size:13px}.control-options p,#mode-description{font-size:14px}
+  .binding-column-head,.binding-row{grid-template-columns:minmax(90px,1.2fr) minmax(110px,1.1fr) minmax(86px,1fr);gap:8px}
+  .binding-name{font-size:14px}.bind-key,.bind-pad{font-size:13px}.binding-bottom>div,#binding-status{font-size:13px}
+  .brand{font-size:16px;letter-spacing:1px}.brand small{font-size:11px}
+  .practice-tools button{font-size:13px}.speed-block small{font-size:11px}
+  #camera-button,.engine-label,.goal-count{font-size:12px}#match-status{font-size:12px}#match-clock{font-size:20px}
+  #hud .boost-block{width:138px;height:138px}#hud .boost-block strong{font-size:50px}#hud .telemetry{right:18px;bottom:92px}#hud .boost-block>div{inset:25px 16px 19px}
+  #hud .speed-block{width:138px}#hud .speed-block small{bottom:151px;width:160px}#hud .camera-main{font-size:21px}#hud .camera-help{font-size:12px}#hud footer{bottom:26px}
+  #hud .engine-label{display:none}#match-score b{font-size:30px;padding:5px 12px}#match-clock{font-size:21px;padding:0 16px}
+  body #radio-panel{width:430px}body .radio-track-actions{flex-direction:column;gap:4px}
+}
+@media(max-height:600px) and (min-aspect-ratio:6/5){
+  .console-header h1{font-size:24px}.console-header h1 span,.console-page{font-size:12px}
+  .menu-choice .menu-name{font-size:18px}.menu-description{font-size:14px;line-height:1.4}
+  .console-footer,.console-footer #menu-input-hint{font-size:12px}
+  #welcome .console-nav .menu-description{display:none}
+  .orb-caption{display:none}
+  body.menu-open #radio-toggle{left:5.5vw;bottom:70px}
+}
+body:not(.menu-open) #radio-toggle{left:32px;bottom:104px}
+body:not(.menu-open) #radio-panel{bottom:156px;max-height:calc(100dvh - 172px)}
+#hud .practice-tools{bottom:172px}
+@media(max-width:650px){body:not(.menu-open) #radio-toggle{left:20px}}
+@media(max-height:550px){body:not(.menu-open) #radio-toggle{left:260px;bottom:20px}body:not(.menu-open) #radio-panel{bottom:80px;max-height:calc(100dvh - 96px)}#hud .engine-label{display:none}}
+.touch-mode #hud .telemetry{bottom:235px}.touch-mode #hud .practice-tools{bottom:245px}
+body.touch-mode:not(.menu-open) #radio-toggle{left:20px;top:80px;bottom:auto}
+body.touch-mode:not(.menu-open) #radio-panel{top:136px;bottom:auto;max-height:calc(100dvh - 152px)}
+@media(max-height:550px){.touch-mode #hud .telemetry{bottom:80px;right:210px}body.touch-mode:not(.menu-open) #radio-toggle{left:245px;top:20px}.touch-mode #hud .practice-tools{display:none}}

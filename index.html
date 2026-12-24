@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a151e" />
+  <meta name="description" content="RocketSim car soccer in your browser. Solo freeplay, 1v1 and 2v2 multiplayer." />
+  <title>Nitromafia — Car Soccer</title>
+  <style>
+    html,body{margin:0;min-height:100%;background:#030c19;color:#d9f1ff}
+    body.booting>:not(#startup-screen){display:none!important}
+    #startup-screen{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#102b42,#030c19 65%);font:600 16px/1.6 Arial,Helvetica,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+    #startup-screen>div{width:360px;max-width:100%}#startup-brand{font-size:28px;font-weight:800;letter-spacing:4px;color:#c9f1ff}#startup-status{margin:22px 0 8px;color:#b0d8ec}#startup-detail{font-size:14px;color:#9db9cb;overflow-wrap:anywhere}#startup-retry{margin-top:20px;padding:12px 20px;background:#163e59;color:#dff5ff;border:1px solid #7dc9ed;font:700 15px Arial,sans-serif;cursor:pointer}#startup-retry[hidden]{display:none}
+  </style>
+  <link rel="stylesheet" href="/src/style.css" />
+  <link rel="stylesheet" href="/src/console-menu.css" />
+  <link rel="stylesheet" href="/src/multiplayer.css" />
+  <link rel="stylesheet" href="/src/readability.css" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+</head>
+<body class="menu-open booting" aria-busy="true">
+  <div id="startup-screen"><div><div id="startup-brand">NITROMAFIA</div><p id="startup-status" role="status">Loading arena…</p><div id="startup-detail">Preparing the car, physics and graphics.</div><button id="startup-retry" hidden onclick="location.reload()">RELOAD</button><noscript><p>Enable JavaScript to play.</p></noscript></div></div>
+  <canvas id="arena" aria-label="Car soccer practice arena"></canvas>
+  <div id="performance-hud" aria-label="Rendering performance"><output id="fps">—</output><span id="fps-label">FPS</span></div>
+  <div id="hud">
+    <header>
+      <div class="brand"><span class="brand-mark">N<span>↗</span></span><div>NITROMAFIA<small>FREEPLAY <i></i> STANDARD ARENA</small></div></div>
+      <div class="session"><span class="live-dot"></span> SOLO PRACTICE <span class="divider"></span> <span id="session-time">00:00</span></div>
+      <div id="match-score" hidden><b id="score-blue">0</b><span id="match-clock">5:00</span><b id="score-orange">0</b></div>
+      <div class="top-actions"><button id="help-button" aria-label="Show controls" title="Controls (H)">?</button><button id="pause-button" aria-label="Pause and settings" title="Pause (Esc)">Ⅱ</button></div>
+    </header>
+    <div id="match-status" hidden><span id="match-team">BLUE TEAM</span><span id="match-latency"></span></div>
+    <div id="match-countdown" hidden></div>
+    <div id="goal-banner" aria-live="polite"><small id="goal-label">NICE SHOT</small><strong>GOAL!</strong><span id="goal-speed"></span></div>
+    <div id="toast" role="status"></div>
+    <aside id="controls" class="glass">
+      <div class="panel-heading"><span>THE CONTROLS</span><button id="close-help" aria-label="Hide controls">×</button></div>
+      <div id="mouse-help" class="mouse-help">MOUSE PILOT · Move the mouse to steer and pitch. Stop moving to straighten. Keyboard pitch also works. Click the arena to capture the mouse; Esc releases it.</div>
+      <dl id="help-bindings"></dl>
+      <div class="help-tip">Hold jump for height. Release, then jump again with a direction to flip.</div>
+      <div class="controller-note">◉ Controller supported · A jump · B boost · X drift · Y camera</div>
+      <button id="help-configure" class="secondary">Configure controls</button>
+    </aside>
+    <div class="practice-tools"><div class="eyebrow">BALL TOOLS</div><button data-tool="1"><kbd>1</kbd> Set in front</button><button data-tool="2"><kbd>2</kbd> Pop up</button><button data-tool="3"><kbd>3</kbd> Pass to me</button><button data-tool="4"><kbd>4</kbd> Recover car</button></div>
+    <div class="telemetry"><div class="speed-block"><strong id="speed">0</strong><span>KM/H</span><small id="car-status">ON GROUND</small></div><div class="boost-block"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="boost-ticks" cx="60" cy="60" r="55"/><circle class="boost-track" cx="60" cy="60" r="49"/><circle id="boost-ring" cx="60" cy="60" r="49"/></svg><div><strong id="boost">100</strong><span>BOOST <b id="infinity">∞</b></span></div></div></div>
+    <div id="steering-hud"><span id="input-mode-label">MOUSE PILOT</span><div class="steering-track"><i></i><b id="steering-dot"></b></div><small id="steering-tip">CENTER TO STRAIGHTEN</small></div>
+    <div id="mouse-neutral" aria-hidden="true">+</div><div id="mouse-aim" aria-hidden="true"></div>
+    <footer><button id="camera-button"><span class="camera-main"><span id="camera-dot" class="live-dot"></span><span id="camera-label">BALL CAM</span></span><span class="camera-help">PRESS <kbd>C</kbd> TO TOGGLE</span></button><span class="goal-count"><b id="goals">0</b> GOALS</span></footer>
+  </div>
+  <aside id="goal-replay" hidden aria-label="Goal replay"><div><strong>GOAL REPLAY</strong><span id="replay-detail"></span></div><progress id="replay-progress" max="1" value="0" aria-label="Replay progress"></progress><button id="replay-skip" type="button">Skip replay</button></aside>
+  <div id="welcome" class="overlay console-menu">
+    <div class="console-noise" aria-hidden="true"></div>
+    <header class="console-header"><h1>NITROMAFIA<span>CAR SOCCER</span></h1><span class="console-page">MAIN MENU <i></i> 01</span></header>
+    <div class="orb-caption" aria-hidden="true"><span>N / 01</span><span>FREEPLAY SYSTEM</span></div>
+    <nav class="console-nav" aria-label="Main menu">
+      <button id="start" class="menu-choice selected" data-menu="play" disabled><span class="menu-node" aria-hidden="true">01</span><span class="menu-name">FREEPLAY</span><span class="menu-chevron" aria-hidden="true">›</span></button>
+      <button id="menu-match" class="menu-choice" data-menu="match" disabled><span class="menu-node" aria-hidden="true">02</span><span class="menu-name">PLAY ONLINE</span><span id="online-badge" aria-label="Online count unavailable">—</span><span class="menu-chevron" aria-hidden="true">›</span></button>
+      <button id="menu-controls" class="menu-choice" data-menu="controls"><span class="menu-node" aria-hidden="true">03</span><span class="menu-name">CONTROLS</span><span class="menu-chevron" aria-hidden="true">›</span></button>
+      <button id="menu-settings" class="menu-choice" data-menu="settings"><span class="menu-node" aria-hidden="true">04</span><span class="menu-name">SETTINGS</span><span class="menu-chevron" aria-hidden="true">›</span></button>
+      <div class="menu-description"><span id="menu-description">One car. One ball. Free practice.</span><span id="load-label" role="status">INITIALIZING…</span><small id="load-detail"></small></div>
+    </nav>
+    <div class="console-footer"><span>FREEPLAY / 1V1 / 2V2 <i></i> STANDARD ARENA</span><span id="welcome-steering">KEYBOARD</span><span id="menu-input-hint"><kbd>↑</kbd><kbd>↓</kbd> NAVIGATE <kbd>ENTER</kbd> SELECT</span></div>
+  </div>
+  <div id="exhaust-preview-viewport" hidden aria-label="Exhaust preview: drag to rotate, scroll to zoom"><span class="exhaust-orbit-hint">Drag to rotate · Scroll to zoom</span><button id="exhaust-preview-reset" type="button">Reset view</button></div>
+  <div id="pause" class="overlay hidden">
+    <section class="settings-card glass">
+      <div class="settings-heading"><div><div class="eyebrow">SYSTEM OPTIONS</div><h2 id="pause-title">PAUSED</h2></div><div class="settings-tabs" role="tablist" aria-label="System options"><button id="settings-gameplay-tab" data-settings-tab="gameplay" role="tab" aria-selected="true" aria-controls="settings-gameplay">GAMEPLAY</button><button id="settings-graphics-tab" data-settings-tab="graphics" role="tab" aria-selected="false" aria-controls="settings-graphics">GRAPHICS</button><button id="settings-controls-tab" data-settings-tab="controls" role="tab" aria-selected="false" aria-controls="settings-controls">CONTROLS</button><button id="settings-engine-tab" data-settings-tab="engine" role="tab" aria-selected="false" aria-controls="settings-engine">ENGINE SOUND</button><button id="settings-exhaust-tab" data-settings-tab="exhaust" role="tab" aria-selected="false" aria-controls="settings-exhaust">JET EXHAUST</button></div></div>
+      <div id="settings-gameplay" class="settings-single-column" data-settings-panel="gameplay" role="tabpanel" aria-labelledby="settings-gameplay-tab">
+        <section class="settings-option-group"><h3>Practice</h3>
+          <label class="setting-row">Unlimited boost<input id="unlimited" type="checkbox" checked /><span class="switch"></span></label>
+          <label class="setting-row">Simulation speed<select id="time-scale"><option value="1">100% · Normal</option><option value="0.75">75% · Slow</option><option value="0.5">50% · Slow motion</option></select></label>
+        </section>
+        <section class="settings-option-group"><h3>Camera</h3>
+          <label class="setting-row">Camera field of view <output id="fov-value">105°</output><input id="fov" type="range" min="80" max="115" value="105" /></label>
+        </section>
+        <section class="settings-option-group"><h3>Audio</h3>
+          <label class="setting-row">Game sounds<input id="sound" type="checkbox" checked /><span class="switch"></span></label>
+          <label id="music-setting" class="setting-row">Music<input id="music-enabled" type="checkbox" checked /><span class="switch"></span></label>
+        </section>
+      </div>
+      <div id="settings-graphics" class="graphics-options settings-single-column" data-settings-panel="graphics" role="tabpanel" aria-labelledby="settings-graphics-tab" hidden>
+        <section class="settings-option-group"><h3>Rendering</h3>
+          <label class="setting-row">Graphics preset<select id="graphics-preset"><option value="performance">Performance</option><option value="balanced">Balanced</option><option value="quality" selected>Quality</option><option value="custom">Custom</option></select></label>
+          <label class="setting-row">Render scale <output id="render-scale-value">100%</output><input id="render-scale" type="range" min="0.5" max="1.25" step="0.05" value="1" /></label>
+          <label class="setting-row">Anti-aliasing<select id="antialias"><option value="off" selected>Off · fastest</option><option value="fxaa">FXAA · light</option><option value="msaa4">MSAA 4× · sharper</option></select></label>
+          <label class="setting-row">Frame limit<select id="frame-limit"><option value="30">30 FPS</option><option value="60">60 FPS</option><option value="120" selected>120 FPS</option><option value="0">Unlimited</option></select></label>
+        </section>
+        <section class="settings-option-group"><h3>Lighting</h3>
+          <label class="setting-row">Arena lighting<select id="time-of-day"><option value="day">Daylight</option><option value="twilight" selected>Twilight</option></select></label>
+          <label class="setting-row">Car lighting<select id="car-lighting"><option value="simple">Simple / faster</option><option value="full">Full materials</option></select></label>
+          <label class="setting-row">Reflections<input id="reflections" type="checkbox" /><span class="switch"></span></label>
+        </section>
+        <section class="settings-option-group"><h3>Detail and animation</h3>
+          <label class="setting-row">Detailed fences<input id="fence-detail" type="checkbox" checked /><span class="switch"></span></label>
+          <label class="setting-row">Distant scenery<input id="scenery" type="checkbox" checked /><span class="switch"></span></label>
+          <label class="setting-row">Animated effects<input id="effects" type="checkbox" checked /><span class="switch"></span></label>
+          <label class="setting-row">Animated menu<input id="menu-animation" type="checkbox" checked /><span class="switch"></span></label>
+        </section>
+      </div>
+      <div id="settings-controls" data-settings-panel="controls" role="tabpanel" aria-labelledby="settings-controls-tab" hidden>
+  <div id="bindings" class="controls-tab">
+    <div class="bindings-card">
+      <div class="control-options">
+        <label>CONTROL MODE<select id="control-mode"><option value="keyboard">Keyboard · Default</option><option value="mouse">Mouse Pilot</option><option value="gamepad">Gamepad</option></select></label>
+        <p id="mode-description">Mouse X steers and yaws. Mouse Y tilts the nose in the air. W/S drives, Space jumps, LMB boosts. A/D also works.</p>
+        <div id="mouse-options"><label>Sensitivity <span class="sensitivity-entry"><input id="mouse-sensitivity-number" type="number" min="0.1" max="30" step="0.05" aria-label="Mouse sensitivity">×</span><input id="mouse-sensitivity" type="range" min="0.1" max="30" step="0.05" /></label><label>Response curve <output id="response-value"></output><input id="mouse-response" type="range" min="0.5" max="1.8" step="0.05" /></label><label>Return to straight <output id="return-value"></output><input id="mouse-return" type="range" min="40" max="240" step="10" /></label><label>Movement deadzone <output id="deadzone-value"></output><input id="mouse-deadzone" type="range" min="0" max="0.35" step="0.01" /></label><label class="invert-option"><input id="invert-mouse-pitch" type="checkbox" /> Invert mouse pitch</label></div>
+        <label class="pad-deadzone-option">Controller deadzone <output id="pad-deadzone-value"></output><input id="pad-deadzone" type="range" min="0.03" max="0.4" step="0.01" /></label>
+      </div>
+      <div class="binding-column-head"><span>ACTION</span><span id="binding-device-label">KEYBOARD</span></div>
+      <div id="binding-list"></div>
+      <div id="capture-banner" hidden><span id="capture-prompt"></span><button id="binding-cancel" data-capture-ignore>Cancel</button></div>
+      <div class="binding-bottom"><div><span id="binding-status" role="status">Select a device to edit its bindings. Keyboard and mouse buttons are stored separately.</span><small id="controller-status">Connect a controller and press a button to activate it.</small></div><button id="bindings-defaults" data-capture-ignore>Restore defaults</button></div>
+    </div>
+  </div>
+      </div>
+      <div id="settings-engine" data-settings-panel="engine" role="tabpanel" aria-labelledby="settings-engine-tab" hidden><div class="settings-engine-head"><p>Tune the engine sound. Changes are saved automatically.</p><div class="engine-preview-controls"><button id="engine-preview" type="button" class="secondary" aria-pressed="false">Start rev sweep</button><output id="engine-preview-rpm" hidden>850 RPM</output><button id="engine-defaults" class="secondary">Reset to default</button></div></div><div id="engine-controls" class="settings-grid"></div></div>
+      <div id="settings-exhaust" data-settings-panel="exhaust" role="tabpanel" aria-labelledby="settings-exhaust-tab" hidden><div class="settings-engine-head"><p>Tune the boost jet exhaust and Mach diamonds. Changes are saved automatically.</p><div class="engine-preview-controls"><button id="exhaust-preview" type="button" class="secondary" aria-pressed="false">Preview boost jet</button><button id="exhaust-defaults" class="secondary">Reset to default</button></div></div><div id="exhaust-controls" class="settings-grid"></div></div>
+      <div class="settings-actions">
+      <button id="menu-credits" class="secondary">Credits</button>
+      <button id="open-online" class="secondary">Play online</button>
+      <button id="resume" class="primary"><span id="resume-label">RESUME</span><span>→</span></button><button id="reset-button" class="secondary">Reset arena</button><button id="return-menu" class="secondary">Main menu</button><p class="settings-note" id="settings-note">Esc to resume · H for controls</p>
+      </div>
+    </section>
+  </div>
+  <div id="credits" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="credits-title">
+    <section class="credits-card glass"><div class="eyebrow">NITROMAFIA</div><h2 id="credits-title">CREDITS</h2><dl><dt>Octane model</dt><dd><a href="https://sketchfab.com/3d-models/octane-rocket-league-car-9910f0a5d158425bbc7deb60c7a81f69" target="_blank" rel="noopener">Jako · CC BY 4.0</a></dd><dt>Simulation</dt><dd>RocketSim · ZealanL<br>Rust bindings · VirxEC</dd><dt>Rendering</dt><dd>Three.js</dd><dt>Typefaces</dt><dd>Orbitron · Share Tech Mono</dd></dl><button id="credits-back" class="primary">BACK <span>←</span></button></section>
+  </div>
+  <div id="matchmaking" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="matchmaking-title">
+    <section class="match-card glass"><div class="eyebrow">1V1 MATCHMAKING</div><div class="match-spinner" aria-hidden="true"></div><h2 id="matchmaking-title">CONNECTING</h2><p id="matchmaking-detail" role="status">Connecting to the matchmaking server.</p><button id="matchmaking-retry" class="primary" hidden>TRY AGAIN <span>↻</span></button><button id="matchmaking-cancel" class="secondary">CANCEL</button></section>
+  </div>
+  <div id="match-result" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="match-result-title">
+    <section class="match-card glass"><div class="eyebrow">MATCH COMPLETE</div><h2 id="match-result-title">VICTORY</h2><div id="match-result-score">0 — 0</div><p id="match-result-detail"></p><button id="match-again" class="primary">FIND ANOTHER MATCH <span>→</span></button><button id="match-exit" class="secondary">MAIN MENU</button></section>
+  </div>
+  <div id="touch-controls"><div id="joystick"><div id="stick"></div></div><div class="touch-actions"><button data-hold="slide">DRIFT</button><button data-hold="jump">JUMP</button><button data-hold="boost">BOOST</button></div></div>
+  <script>
+    window.__nitroStartupError=function(message){
+      if(!document.getElementById('startup-screen'))return;
+      document.getElementById('startup-status').textContent='Could not start the game';
+      document.getElementById('startup-detail').textContent=message||'Game files could not load. Reload to try again.';
+      document.getElementById('startup-retry').hidden=false;
+    };
+    window.addEventListener('error',function(event){if(event.error||event.target&&event.target.tagName==='SCRIPT')window.__nitroStartupError(event.error&&event.error.message);},true);
+  </script>
+  <script type="module" src="/src/main.js" onerror="window.__nitroStartupError()"></script>
+</body>
+</html>

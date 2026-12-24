@@ -1,0 +1,13 @@
+import {spawnSync} from 'node:child_process';
+import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {resolve,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+const emsdk=process.env.EMSDK||resolve(root,'.toolchains/emsdk');
+const compiler=resolve(emsdk,'upstream/emscripten/em++'),out=resolve(root,'public/audio/engine-generator/engine-worklet.js');mkdirSync(dirname(out),{recursive:true});
+if(!existsSync(compiler))throw Error('Emscripten is missing. Run npm run setup:physics or set EMSDK to an installed SDK.');
+const result=spawnSync(compiler,[resolve(root,'vendor/engine-sound-generator/engine_sound_generator.cpp'),resolve(root,'vendor/engine-sound-generator/waveguide.cpp'),'-O3','--no-entry','-lembind','-sSINGLE_FILE=1','-sWASM_ASYNC_COMPILATION=0','-sENVIRONMENT=shell','-sINITIAL_MEMORY=2097152','-sSTACK_SIZE=65536','-sFILESYSTEM=0','-sEXPORTED_FUNCTIONS=["_malloc","_free"]','-sEXPORTED_RUNTIME_METHODS=["HEAPF32","HEAPU32"]','--extern-post-js',resolve(root,'src/engine-worklet-post.js'),'-o',out],{stdio:'inherit'});
+if(result.status!==0)process.exit(result.status||1);
+writeFileSync(resolve(root,'public/audio/engine-generator/source.json'),JSON.stringify({repository:'https://github.com/Antonio-R1/engine-sound-generator',revision:'c76c5adb9e63f5a54fb0def3b97e8e0ac1a7dea1',license:'MIT',changes:['Initialize delay buffers and crank phase','Own delay and muffler buffers with vectors for safe parameter updates','Preallocated AudioWorklet bridge with idle bypass and live parameter messages; upstream combustion unchanged'],sha256:createHash('sha256').update(readFileSync(out)).digest('hex')},null,2)+'\n');
+console.log('Built self-contained WASM engine AudioWorklet:',out);
